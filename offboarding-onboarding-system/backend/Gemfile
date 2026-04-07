@@ -1,0 +1,13 @@
+source "https://rubygems.org"
+
+gem "sinatra", "~> 4.1"
+gem "sinatra-contrib", "~> 4.1"
+gem "sinatra-cross_origin"
+gem "rack-cors"
+gem "rackup"
+gem "puma"
+gem "sequel"
+gem "mysql2", "~> 0.5"
+gem "dotenv"
+gem "json"
+gem "bcrypt"

@@ -1,0 +1,56 @@
+services:
+  mariadb:
+    image: mariadb:10.11.5
+    container_name: app_mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: change_me_root_password
+      MARIADB_DATABASE: app_db
+      MARIADB_USER: app_user
+      MARIADB_PASSWORD: change_me_db_password
+      TZ: UTC
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -uroot -pchange_me_root_password --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: app_backend
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    working_dir: /app
+    environment:
+      PORT: 8081
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_NAME: app_db
+      DB_USER: app_user
+      DB_PASSWORD: change_me_db_password
+      SESSION_SECRET: change_me_to_a_long_random_secret
+      COOKIE_SECURE: "false"
+      DB_DISABLE_SSL: "true"
+      DB_SSL_MODE: DISABLED
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./backend:/app
+      - ./frontend:/frontend:ro
+      - ./asset:/asset:ro
+
+volumes:
+  mariadb_data:
