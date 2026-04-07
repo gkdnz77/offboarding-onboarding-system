@@ -51,7 +51,7 @@ The system is built using **Ruby (Sinatra)** for the backend, **HTML/CSS/JavaScr
 ### 1. Clone the repository
 
 ```bash
-git clone <repo-url>
+git clone <https://github.com/gkdnz77/offboarding-onboarding-system>
 cd project-folder
 ```
 
